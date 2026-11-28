@@ -33,6 +33,9 @@ RUN pip install --no-cache-dir torch==2.7.1 torchvision==0.22.1 --index-url ${TO
 # SCIENTIFIC_BASE may point at a trusted prebuilt runtime with the same dependencies.
 FROM ${SCIENTIFIC_BASE} AS worker
 USER root
+# A prebuilt scientific runtime may predate current web dependencies.
+COPY Web_app/requirements.txt /tmp/web-requirements.txt
+RUN pip install --no-cache-dir -r /tmp/web-requirements.txt
 RUN python -c "import ctypes; ctypes.CDLL('libfreetype.so.6'); ctypes.CDLL('libfontconfig.so.1')" \
     || (apt-get -o Acquire::Retries=2 -o Acquire::https::Timeout=30 update \
     && apt-get -o Acquire::Retries=2 -o Acquire::https::Timeout=30 install -y --no-install-recommends libfreetype6 libfontconfig1 \
@@ -43,6 +46,6 @@ COPY Application/src Application/src
 COPY Application/config/detection.yaml Application/config/analysis.yaml Application/config/
 ENV MPLBACKEND=Agg QT_QPA_PLATFORM=offscreen OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
     MKL_NUM_THREADS=2 SUD_DEVICE=cpu SUD_WEIGHTS=/models/kidney_yolo26.pt
-RUN PYTHONPATH=/opt/sud/Application/src:/opt/sud/Web_app/backend python -c "from sud_yolo26.analysis import parameters; import pyvista; import pydicom"
+RUN PYTHONPATH=/opt/sud/Application/src:/opt/sud/Web_app/backend python -c "from sud_yolo26.analysis import parameters; import pyvista; import pydicom; import sudweb.worker"
 USER 10001:10001
 CMD ["python", "-m", "sudweb.worker"]

@@ -50,7 +50,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(image.shape,(200,200))
 
     def test_rules_keep_largest_per_kidney_class_and_stone_threshold(self):
-        ds=[Detection(0,.6,.4,.1,.1,.9),Detection(0,.6,.4,.2,.2,.7),
+        ds=[Detection(0,.65,.4,.1,.1,.9),Detection(0,.65,.4,.2,.2,.7),
             Detection(2,.8,.4,.2,.2,.99),Detection(1,.6,.4,.02,.02,.59),Detection(5,.6,.4,.02,.02,.6)]
         out=accepted_detections(ds)
         self.assertEqual([d.class_id for d in out],[5,0])
